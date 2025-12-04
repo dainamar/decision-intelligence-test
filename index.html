@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azure Cohort Decision Intelligence System</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1e3a5f;
+            --primary-light: #2d5a8f;
+            --accent: #d4af37;
+            --accent-light: #f4d77f;
+            --text-dark: #1a1a1a;
+            --text-medium: #4a4a4a;
+            --text-light: #7a7a7a;
+            --bg-primary: #fafafa;
+            --bg-secondary: #ffffff;
+            --border: #e0e0e0;
+            --success: #2d7a4f;
+            --warning: #d97706;
+            --danger: #c53030;
+            --info: #2563eb;
+        }
+
+        body {
+            font-family: 'Work Sans', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--primary);
+            color: white;
+            padding: 2rem 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo {
+            padding: 0 2rem 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo h1 {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .logo p {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            font-weight: 300;
+        }
+
+        .nav {
+            padding: 2rem 0;
+        }
+
+        .nav-item {
+            padding: 0.75rem 2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: var(--accent);
+            font-weight: 500;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            opacity: 0.8;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 2rem 3rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .page-header h2 {
+            font-family: 'Crimson Pro', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            color: var(--text-medium);
+            font-size: 0.95rem;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-family: 'Crimson Pro', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-change {
+            font-size: 0.85rem;
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .stat-change.positive {
+            background: rgba(45, 122, 79, 0.1);
+            color: var(--success);
+        }
+
+        .stat-change.negative {
+            background: rgba(197, 48, 48, 0.1);
+            color: var(--danger);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.65rem 1.25rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(30, 58, 95, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: var(--primary);
+        }
+
+        .btn-accent:hover {
+            background: var(--accent-light);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem;
+            background: var(--bg-primary);
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-medium);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        tr:hover {
+            background: var(--bg-primary);
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-success {
+            background: rgba(45, 122, 79, 0.1);
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: rgba(217, 119, 6, 0.1);
+            color: var(--warning);
+        }
+
+        .badge-danger {
+            background: rgba(197, 48, 48, 0.1);
+            color: var(--danger);
+        }
+
+        .badge-info {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--info);
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+            padding-left: 1.5rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2.5rem;
+            top: 0.25rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 3px solid var(--bg-secondary);
+        }
+
+        .timeline-date {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-content {
+            font-size: 0.9rem;
+            color: var(--text-medium);
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-medium);
+        }
+
+        select, input {
+            padding: 0.65rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            background: var(--bg-secondary);
+            color: var(--text-dark);
+            min-width: 200px;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.1);
+        }
+
+        /* Dependency Map */
+        .dependency-map {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 2rem;
+            min-height: 500px;
+            position: relative;
+        }
+
+        .node {
+            position: absolute;
+            background: white;
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            padding: 1rem;
+            min-width: 180px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .node:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+            z-index: 10;
+        }
+
+        .node-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .node-cohort {
+            font-size: 0.75rem;
+            color: var(--text-light);
+        }
+
+        /* Briefing Pack */
+        .briefing-section {
+            margin-bottom: 2rem;
+        }
+
+        .briefing-section h3 {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .signal-item, .precedent-item {
+            background: var(--bg-primary);
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--accent);
+        }
+
+        .signal-title, .precedent-title {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .signal-detail, .precedent-detail {
+            font-size: 0.9rem;
+            color: var(--text-medium);
+        }
+
+        /* Loading Animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+            .main-content {
+                margin-left: 200px;
+                padding: 1.5rem;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Test Data
+        const testData = {
+            cohorts: [
+                { id: 1, name: "Commercial CEO Q1 2025", nextMeeting: "2025-01-15", lead: "Sarah Chen" },
+                { id: 2, name: "AI Services H2 2024", nextMeeting: "2024-12-10", lead: "Marcus Rodriguez" },
+                { id: 3, name: "Infrastructure Strategy Q4", nextMeeting: "2024-12-20", lead: "Jennifer Walsh" }
+            ],
+            decisions: [
+                {
+                    id: 1,
+                    title: "Accelerate GPT-4 Turbo Launch for Enterprise",
+                    cohort: "Commercial CEO Q1 2025",
+                    date: "2024-11-15",
+                    owner: "Sarah Chen",
+                    status: "Executed",
+                    theme: "AI Innovation",
+                    productArea: "Azure OpenAI",
+                    metric: "Enterprise Adoption",
+                    rationale: "Customer demand for cost-effective GPT-4 access has increased 240% QoQ. Early access program showed 87% satisfaction with pricing model.",
+                    expectedOutcome: "15% increase in Enterprise AI consumption within 90 days",
+                    actualOutcome: "18% increase achieved in 60 days",
+                    tags: ["AI", "Enterprise", "Pricing"],
+                    precedents: ["Similar pricing strategy in Q3 2023 resulted in 22% uptick"],
+                    dependencies: []
+                },
+                {
+                    id: 2,
+                    title: "Delay Multi-Region Kubernetes Launch",
+                    cohort: "Infrastructure Strategy Q4",
+                    date: "2024-11-20",
+                    owner: "Jennifer Walsh",
+                    status: "Blocked",
+                    theme: "Infrastructure",
+                    productArea: "Azure Kubernetes",
+                    metric: "Market Share",
+                    rationale: "Competitive intelligence shows AWS planning similar launch. Network team flagged unresolved latency issues in 3 regions.",
+                    expectedOutcome: "Avoid premature launch with technical debt",
+                    actualOutcome: null,
+                    tags: ["Infrastructure", "Competitive", "Technical Risk"],
+                    precedents: ["Q2 2024 premature storage launch caused 2-month remediation"],
+                    dependencies: [3, 5]
+                },
+                {
+                    id: 3,
+                    title: "Increase Investment in Cosmos DB Serverless",
+                    cohort: "AI Services H2 2024",
+                    date: "2024-10-10",
+                    owner: "Marcus Rodriguez",
+                    status: "Executed",
+                    theme: "Database Innovation",
+                    productArea: "Cosmos DB",
+                    metric: "Revenue Growth",
+                    rationale: "Serverless model showing 310% YoY growth. Customer feedback indicates pricing flexibility as top feature request.",
+                    expectedOutcome: "20% revenue increase in Cosmos DB segment by Q2 2025",
+                    actualOutcome: "On track - 12% increase so far",
+                    tags: ["Database", "Serverless", "Pricing"],
+                    precedents: ["Serverless functions saw similar growth trajectory in 2022"],
+                    dependencies: []
+                },
+                {
+                    id: 4,
+                    title: "Sunset Legacy VM SKUs in EMEA",
+                    cohort: "Commercial CEO Q1 2025",
+                    date: "2024-11-01",
+                    owner: "Sarah Chen",
+                    status: "Pending",
+                    theme: "Portfolio Optimization",
+                    productArea: "Virtual Machines",
+                    metric: "Operational Efficiency",
+                    rationale: "Legacy SKUs represent <3% of VM consumption but 18% of support tickets. Migration path to modern SKUs ready.",
+                    expectedOutcome: "25% reduction in VM support costs",
+                    actualOutcome: null,
+                    tags: ["VM", "EMEA", "Portfolio Cleanup"],
+                    precedents: ["APAC sunset in Q1 2024 reduced support costs by 28%"],
+                    dependencies: [2]
+                },
+                {
+                    id: 5,
+                    title: "Launch Azure Confidential AI Preview",
+                    cohort: "AI Services H2 2024",
+                    date: "2024-11-28",
+                    owner: "Marcus Rodriguez",
+                    status: "Pending",
+                    theme: "Security & Compliance",
+                    productArea: "Azure AI",
+                    metric: "Enterprise Trust",
+                    rationale: "Healthcare and financial services customers requesting confidential computing for AI workloads. Regulatory tailwinds in EU.",
+                    expectedOutcome: "Capture 10% of regulated industry AI spend",
+                    actualOutcome: null,
+                    tags: ["AI", "Security", "Compliance"],
+                    precedents: ["Confidential containers launched in Q3 with 85% enterprise adoption"],
+                    dependencies: [2]
+                }
+            ],
+            signals: [
+                {
+                    id: 1,
+                    title: "Azure OpenAI Usage Spike in Financial Services",
+                    type: "Leading Indicator",
+                    value: "+47% MoM",
+                    source: "Usage Telemetry",
+                    date: "2024-11-30",
+                    relevance: ["AI Innovation", "Enterprise"],
+                    detail: "Banking and insurance segments showing accelerated adoption. Primary use cases: document processing, fraud detection, customer service automation."
+                },
+                {
+                    id: 2,
+                    title: "Competitor Alert: AWS Bedrock Pricing Cut",
+                    type: "Competitive Signal",
+                    value: "30% price reduction",
+                    source: "Market Intelligence",
+                    date: "2024-11-25",
+                    relevance: ["AI", "Pricing"],
+                    detail: "AWS reduced Bedrock pricing effective Dec 1. Customer inquiries about Azure OpenAI pricing increased 120% in past week."
+                },
+                {
+                    id: 3,
+                    title: "Kubernetes Adoption Plateau in Enterprise",
+                    type: "Risk Indicator",
+                    value: "2% QoQ growth vs 18% target",
+                    source: "Product Analytics",
+                    date: "2024-11-28",
+                    relevance: ["Infrastructure", "Market Share"],
+                    detail: "Enterprise customers citing complexity as barrier. 65% of trials do not convert to production. Support ticket volume up 40%."
+                },
+                {
+                    id: 4,
+                    title: "Customer Feedback: Multi-Cloud Management Pain",
+                    type: "Customer Voice",
+                    value: "Top 3 feature request",
+                    source: "NPS Surveys",
+                    date: "2024-11-20",
+                    relevance: ["Infrastructure", "Enterprise"],
+                    detail: "78% of enterprise customers managing workloads across Azure + AWS/GCP. Requesting unified management plane."
+                }
+            ],
+            outcomes: [
+                {
+                    decisionId: 1,
+                    milestones: [
+                        { date: "2024-11-15", event: "Decision Made", status: "complete" },
+                        { date: "2024-11-22", event: "Development Complete", status: "complete" },
+                        { date: "2024-12-01", event: "Launched to Production", status: "complete" },
+                        { date: "2025-01-15", event: "90-Day Impact Review", status: "upcoming" }
+                    ],
+                    impact: {
+                        expected: "15% increase in Enterprise AI consumption",
+                        actual: "18% increase achieved in 60 days",
+                        variance: "+20%"
+                    },
+                    lessons: "Pricing elasticity higher than modeled. Consider similar strategy for other AI services."
+                },
+                {
+                    decisionId: 2,
+                    milestones: [
+                        { date: "2024-11-20", event: "Decision to Delay", status: "complete" },
+                        { date: "2024-12-15", event: "Technical Issues Resolution Target", status: "at-risk" },
+                        { date: "2025-01-31", event: "Revised Launch Date", status: "upcoming" }
+                    ],
+                    impact: {
+                        expected: "Avoid technical debt and customer dissatisfaction",
+                        actual: "Still pending resolution - network team requires additional 6 weeks",
+                        variance: "TBD"
+                    },
+                    lessons: "Earlier technical validation needed. Dependencies with infrastructure team underestimated."
+                }
+            ]
+        };
+
+        // App Component
+        function App() {
+            const [currentView, setCurrentView] = useState('dashboard');
+            const [selectedCohort, setSelectedCohort] = useState(null);
+            const [decisions, setDecisions] = useState(testData.decisions);
+            const [filterTheme, setFilterTheme] = useState('all');
+            const [filterStatus, setFilterStatus] = useState('all');
+
+            const stats = {
+                totalDecisions: decisions.length,
+                pendingDecisions: decisions.filter(d => d.status === 'Pending').length,
+                executedDecisions: decisions.filter(d => d.status === 'Executed').length,
+                blockedDecisions: decisions.filter(d => d.status === 'Blocked').length
+            };
+
+            const filteredDecisions = decisions.filter(d => {
+                if (filterTheme !== 'all' && d.theme !== filterTheme) return false;
+                if (filterStatus !== 'all' && d.status !== filterStatus) return false;
+                return true;
+            });
+
+            return (
+                <div className="app">
+                    <Sidebar currentView={currentView} setCurrentView={setCurrentView} />
+                    <div className="main-content">
+                        {currentView === 'dashboard' && <Dashboard stats={stats} decisions={decisions} signals={testData.signals} />}
+                        {currentView === 'decisions' && (
+                            <DecisionRepository 
+                                decisions={filteredDecisions} 
+                                filterTheme={filterTheme}
+                                setFilterTheme={setFilterTheme}
+                                filterStatus={filterStatus}
+                                setFilterStatus={setFilterStatus}
+                            />
+                        )}
+                        {currentView === 'briefing' && <BriefingPack cohorts={testData.cohorts} decisions={decisions} signals={testData.signals} />}
+                        {currentView === 'dependencies' && <DependencyMap decisions={decisions} />}
+                        {currentView === 'outcomes' && <OutcomeTracker outcomes={testData.outcomes} decisions={decisions} />}
+                    </div>
+                </div>
+            );
+        }
+
+        // Sidebar Component
+        function Sidebar({ currentView, setCurrentView }) {
+            const navItems = [
+                { id: 'dashboard', label: 'Dashboard', icon: '📊' },
+                { id: 'decisions', label: 'Decision Repository', icon: '📋' },
+                { id: 'briefing', label: 'Briefing Pack Generator', icon: '📄' },
+                { id: 'dependencies', label: 'Dependency Map', icon: '🔗' },
+                { id: 'outcomes', label: 'Outcome Tracker', icon: '📈' }
+            ];
+
+            return (
+                <div className="sidebar">
+                    <div className="logo">
+                        <h1>Decision Intelligence</h1>
+                        <p>Azure Portfolio Strategy</p>
+                    </div>
+                    <nav className="nav">
+                        {navItems.map(item => (
+                            <div 
+                                key={item.id}
+                                className={`nav-item ${currentView === item.id ? 'active' : ''}`}
+                                onClick={() => setCurrentView(item.id)}
+                            >
+                                <span className="nav-icon">{item.icon}</span>
+                                {item.label}
+                            </div>
+                        ))}
+                    </nav>
+                </div>
+            );
+        }
+
+        // Dashboard Component
+        function Dashboard({ stats, decisions, signals }) {
+            const recentDecisions = decisions.slice(0, 5);
+            const topSignals = signals.slice(0, 3);
+
+            return (
+                <div className="fade-in">
+                    <div className="page-header">
+                        <h2>Portfolio Decision Intelligence</h2>
+                        <p>Real-time insights across Azure cohorts</p>
+                    </div>
+
+                    <div className="stats-grid">
+                        <div className="stat-card">
+                            <div className="stat-label">Total Decisions</div>
+                            <div className="stat-value">{stats.totalDecisions}</div>
+                            <span className="stat-change positive">+12% vs last quarter</span>
+                        </div>
+                        <div className="stat-card">
+                            <div className="stat-label">Pending Review</div>
+                            <div className="stat-value">{stats.pendingDecisions}</div>
+                            <span className="stat-change negative">2 overdue</span>
+                        </div>
+                        <div className="stat-card">
+                            <div className="stat-label">Executed</div>
+                            <div className="stat-value">{stats.executedDecisions}</div>
+                            <span className="stat-change positive">88% success rate</span>
+                        </div>
+                        <div className="stat-card">
+                            <div className="stat-label">Blocked</div>
+                            <div className="stat-value">{stats.blockedDecisions}</div>
+                            <span className="stat-change">Requires action</span>
+                        </div>
+                    </div>
+
+                    <div className="card">
+                        <div className="card-header">
+                            <h3 className="card-title">Top Signals Requiring Attention</h3>
+                        </div>
+                        {topSignals.map(signal => (
+                            <div key={signal.id} className="signal-item">
+                                <div className="signal-title">{signal.title}</div>
+                                <div className="signal-detail">
+                                    <strong>{signal.value}</strong> • {signal.source} • {signal.date}
+                                </div>
+                                <div className="signal-detail" style={{marginTop: '0.5rem'}}>
+                                    {signal.detail}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="card">
+                        <div className="card-header">
+                            <h3 className="card-title">Recent Decisions</h3>
+                            <button className="btn btn-secondary">View All</button>
+                        </div>
+                        <div className="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Decision</th>
+                                        <th>Cohort</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Theme</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {recentDecisions.map(decision => (
+                                        <tr key={decision.id}>
+                                            <td><strong>{decision.title}</strong></td>
+                                            <td>{decision.cohort}</td>
+                                            <td>{decision.date}</td>
+                                            <td>
+                                                <span className={`badge badge-${
+                                                    decision.status === 'Executed' ? 'success' : 
+                                                    decision.status === 'Blocked' ? 'danger' : 'warning'
+                                                }`}>
+                                                    {decision.status}
+                                                </span>
+                                            </td>
+                                            <td>{decision.theme}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Decision Repository Component
+        function DecisionRepository({ decisions, filterTheme, setFilterTheme, filterStatus, setFilterStatus }) {
+            const themes = ['all', ...new Set(decisions.map(d => d.theme))];
+            const statuses = ['all', 'Pending', 'Executed', 'Blocked'];
+
+            return (
+                <div className="fade-in">
+                    <div className="page-header">
+                        <h2>Decision Repository</h2>
+                        <p>Centralized knowledge base of all cohort decisions</p>
+                    </div>
+
+                    <div className="card">
+                        <div className="filters">
+                            <div className="filter-group">
+                                <label className="filter-label">Theme</label>
+                                <select value={filterTheme} onChange={(e) => setFilterTheme(e.target.value)}>
+                                    {themes.map(theme => (
+                                        <option key={theme} value={theme}>
+                                            {theme === 'all' ? 'All Themes' : theme}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="filter-group">
+                                <label className="filter-label">Status</label>
+                                <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
+                                    {statuses.map(status => (
+                                        <option key={status} value={status}>
+                                            {status === 'all' ? 'All Statuses' : status}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="filter-group">
+                                <label className="filter-label">Search</label>
+                                <input type="text" placeholder="Search decisions..." />
+                            </div>
+                        </div>
+                    </div>
+
+                    {decisions.map(decision => (
+                        <div key={decision.id} className="card">
+                            <div className="card-header">
+                                <div>
+                                    <h3 className="card-title">{decision.title}</h3>
+                                    <div style={{display: 'flex', gap: '0.5rem', marginTop: '0.5rem'}}>
+                                        <span className={`badge badge-${
+                                            decision.status === 'Executed' ? 'success' : 
+                                            decision.status === 'Blocked' ? 'danger' : 'warning'
+                                        }`}>
+                                            {decision.status}
+                                        </span>
+                                        {decision.tags.map(tag => (
+                                            <span key={tag} className="badge badge-info">{tag}</span>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                            <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginTop: '1rem'}}>
+                                <div>
+                                    <p style={{fontSize: '0.85rem', color: 'var(--text-light)', marginBottom: '0.25rem'}}>Cohort</p>
+                                    <p style={{fontWeight: '500'}}>{decision.cohort}</p>
+                                </div>
+                                <div>
+                                    <p style={{fontSize: '0.85rem', color: 'var(--text-light)', marginBottom: '0.25rem'}}>Owner</p>
+                                    <p style={{fontWeight: '500'}}>{decision.owner}</p>
+                                </div>
+                                <div>
+                                    <p style={{fontSize: '0.85rem', color: 'var(--text-light)', marginBottom: '0.25rem'}}>Product Area</p>
+                                    <p style={{fontWeight: '500'}}>{decision.productArea}</p>
+                                </div>
+                                <div>
+                                    <p style={{fontSize: '0.85rem', color: 'var(--text-light)', marginBottom: '0.25rem'}}>Target Metric</p>
+                                    <p style={{fontWeight: '500'}}>{decision.metric}</p>
+                                </div>
+                            </div>
+                            <div style={{marginTop: '1.5rem', padding: '1rem', background: 'var(--bg-primary)', borderRadius: '6px'}}>
+                                <p style={{fontSize: '0.85rem', color: 'var(--text-light)', marginBottom: '0.5rem'}}>Rationale</p>
+                                <p>{decision.rationale}</p>
+                            </div>
+                            <div style={{marginTop: '1rem', padding: '1rem', background: 'var(--bg-primary)', borderRadius: '6px'}}>
+                                <p style={{fontSize: '0.85rem', color: 'var(--text-light)', marginBottom: '0.5rem'}}>Expected Outcome</p>
+                                <p>{decision.expectedOutcome}</p>
+                                {decision.actualOutcome && (
+                                    <>
+                                        <p style={{fontSize: '0.85rem', color: 'var(--text-light)', marginBottom: '0.5rem', marginTop: '1rem'}}>Actual Outcome</p>
+                                        <p style={{color: 'var(--success)', fontWeight: '500'}}>{decision.actualOutcome}</p>
+                                    </>
+                                )}
+                            </div>
+                            {decision.precedents.length > 0 && (
+                                <div style={{marginTop: '1rem'}}>
+                                    <p style={{fontSize: '0.85rem', color: 'var(--text-light)', marginBottom: '0.5rem'}}>Related Precedents</p>
+                                    {decision.precedents.map((prec, idx) => (
+                                        <p key={idx} style={{fontSize: '0.9rem', color: 'var(--text-medium)', fontStyle: 'italic'}}>
+                                            • {prec}
+                                        </p>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    ))}
+                </div>
+            );
+        }
+
+        // Briefing Pack Generator
+        function BriefingPack({ cohorts, decisions, signals }) {
+            const [selectedCohort, setSelectedCohort] = useState(cohorts[0].id);
+            const cohort = cohorts.find(c => c.id === selectedCohort);
+            const cohortDecisions = decisions.filter(d => d.cohort === cohort.name).slice(0, 3);
+            const relevantSignals = signals.slice(0, 3);
+
+            return (
+                <div className="fade-in">
+                    <div className="page-header">
+                        <h2>Briefing Pack Generator</h2>
+                        <p>Auto-generated executive summaries for cohort meetings</p>
+                    </div>
+
+                    <div className="card">
+                        <div className="filters">
+                            <div className="filter-group">
+                                <label className="filter-label">Select Cohort</label>
+                                <select value={selectedCohort} onChange={(e) => setSelectedCohort(Number(e.target.value))}>
+                                    {cohorts.map(c => (
+                                        <option key={c.id} value={c.id}>{c.name}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <button className="btn btn-accent" style={{marginTop: 'auto'}}>
+                                📥 Export Briefing Pack
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="card">
+                        <div className="briefing-section">
+                            <h3>Executive Summary</h3>
+                            <p style={{fontSize: '1.05rem', lineHeight: '1.8', color: 'var(--text-dark)'}}>
+                                <strong>{cohort.name}</strong> meets on {cohort.nextMeeting}. This briefing pack aggregates 
+                                key signals, relevant precedents, and outstanding decisions to accelerate leadership decision-making. 
+                                Priority areas: AI innovation pricing strategy, infrastructure technical debt resolution, and 
+                                cross-cohort dependency management.
+                            </p>
+                        </div>
+
+                        <div className="briefing-section">
+                            <h3>Top Signals Requiring Attention</h3>
+                            {relevantSignals.map(signal => (
+                                <div key={signal.id} className="signal-item">
+                                    <div className="signal-title">{signal.title}</div>
+                                    <div className="signal-detail">
+                                        <strong>{signal.value}</strong> • {signal.type} • {signal.source}
+                                    </div>
+                                    <div className="signal-detail" style={{marginTop: '0.5rem'}}>
+                                        {signal.detail}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="briefing-section">
+                            <h3>Outstanding Decisions from Prior Cohorts</h3>
+                            {cohortDecisions.map(decision => (
+                                <div key={decision.id} className="precedent-item">
+                                    <div className="precedent-title">{decision.title}</div>
+                                    <div className="precedent-detail">
+                                        <strong>Status:</strong> {decision.status} • <strong>Owner:</strong> {decision.owner} • <strong>Date:</strong> {decision.date}
+                                    </div>
+                                    <div className="precedent-detail" style={{marginTop: '0.5rem'}}>
+                                        {decision.rationale}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="briefing-section">
+                            <h3>Relevant Historical Precedents</h3>
+                            <div className="precedent-item">
+                                <div className="precedent-title">Q3 2023 AI Pricing Strategy</div>
+                                <div className="precedent-detail">
+                                    Similar enterprise pricing flexibility initiative resulted in 22% uptick in consumption. 
+                                    Key success factor: Early customer co-design sessions validated pricing model before launch.
+                                </div>
+                            </div>
+                            <div className="precedent-item">
+                                <div className="precedent-title">Q2 2024 Infrastructure Premature Launch</div>
+                                <div className="precedent-detail">
+                                    Storage service launched with unresolved technical issues required 2-month remediation and 
+                                    customer apologies. Lesson: Technical validation gates must be met regardless of competitive pressure.
+                                </div>
+                            </div>
+                            <div className="precedent-item">
+                                <div className="precedent-title">Q1 2024 APAC VM SKU Sunset</div>
+                                <div className="precedent-detail">
+                                    Legacy VM cleanup reduced support costs by 28% with minimal customer friction. 
+                                    Migration automation and proactive communication were critical success factors.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="briefing-section">
+                            <h3>Cross-Cohort Dependencies</h3>
+                            <p style={{color: 'var(--text-medium)'}}>
+                                <strong>Infrastructure Strategy Q4</strong> delay on Multi-Region Kubernetes blocks decisions in 
+                                <strong> Commercial CEO Q1</strong> (VM SKU sunset) and <strong>AI Services H2</strong> (Confidential AI launch). 
+                                Recommend prioritizing technical issue resolution or adjusting dependent timelines.
+                            </p>
+                        </div>
+
+                        <div className="briefing-section">
+                            <h3>Recommended Discussion Topics</h3>
+                            <ol style={{paddingLeft: '1.5rem', lineHeight: '2'}}>
+                                <li><strong>Competitive Response:</strong> AWS Bedrock pricing cut - should Azure OpenAI adjust pricing?</li>
+                                <li><strong>Infrastructure Delays:</strong> Multi-Region Kubernetes technical issues blocking 2 other decisions - escalation path?</li>
+                                <li><strong>AI Momentum:</strong> 47% MoM usage spike in financial services - capacity planning implications?</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Dependency Map
+        function DependencyMap({ decisions }) {
+            const blockedDecision = decisions.find(d => d.id === 2);
+            const dependentDecisions = decisions.filter(d => blockedDecision.dependencies.includes(d.id));
+
+            return (
+                <div className="fade-in">
+                    <div className="page-header">
+                        <h2>Cross-Cohort Dependency Map</h2>
+                        <p>Visualize how decisions impact multiple teams</p>
+                    </div>
+
+                    <div className="card">
+                        <p style={{marginBottom: '1rem', color: 'var(--text-medium)'}}>
+                            Interactive visualization showing upstream and downstream decision impacts. 
+                            Click nodes to see full decision details.
+                        </p>
+                        <div className="dependency-map">
+                            <div className="node" style={{top: '50px', left: '50px'}}>
+                                <div className="node-title">🔴 Delay Multi-Region Kubernetes Launch</div>
+                                <div className="node-cohort">Infrastructure Strategy Q4</div>
+                                <div style={{fontSize: '0.75rem', marginTop: '0.5rem', color: 'var(--danger)'}}>
+                                    ⚠️ Blocks 2 decisions
+                                </div>
+                            </div>
+
+                            <div className="node" style={{top: '200px', left: '350px', borderColor: 'var(--warning)'}}>
+                                <div className="node-title">⏸️ Sunset Legacy VM SKUs in EMEA</div>
+                                <div className="node-cohort">Commercial CEO Q1 2025</div>
+                                <div style={{fontSize: '0.75rem', marginTop: '0.5rem', color: 'var(--warning)'}}>
+                                    ⏸️ Pending - Blocked
+                                </div>
+                            </div>
+
+                            <div className="node" style={{top: '320px', left: '50px', borderColor: 'var(--warning)'}}>
+                                <div className="node-title">⏸️ Launch Azure Confidential AI Preview</div>
+                                <div className="node-cohort">AI Services H2 2024</div>
+                                <div style={{fontSize: '0.75rem', marginTop: '0.5rem', color: 'var(--warning)'}}>
+                                    ⏸️ Pending - Blocked
+                                </div>
+                            </div>
+
+                            <svg style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none'}}>
+                                <defs>
+                                    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                        <polygon points="0 0, 10 3, 0 6" fill="var(--danger)" />
+                                    </marker>
+                                </defs>
+                                <line x1="150" y1="120" x2="350" y2="240" stroke="var(--danger)" strokeWidth="2" markerEnd="url(#arrowhead)" />
+                                <line x1="150" y1="140" x2="150" y2="320" stroke="var(--danger)" strokeWidth="2" markerEnd="url(#arrowhead)" />
+                            </svg>
+                        </div>
+
+                        <div style={{marginTop: '2rem', padding: '1rem', background: 'rgba(197, 48, 48, 0.1)', borderRadius: '6px', borderLeft: '4px solid var(--danger)'}}>
+                            <strong style={{color: 'var(--danger)'}}>Critical Path Alert:</strong> Infrastructure Strategy Q4 decision 
+                            to delay Multi-Region Kubernetes is blocking decisions in two other cohorts. Network team requires 6 additional 
+                            weeks for latency fixes. Recommend executive review to prioritize resolution or adjust dependent timelines.
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Outcome Tracker
+        function OutcomeTracker({ outcomes, decisions }) {
+            return (
+                <div className="fade-in">
+                    <div className="page-header">
+                        <h2>Decision-to-Outcome Tracker</h2>
+                        <p>Close the loop: what we decided → what we executed → what happened</p>
+                    </div>
+
+                    {outcomes.map(outcome => {
+                        const decision = decisions.find(d => d.id === outcome.decisionId);
+                        return (
+                            <div key={outcome.decisionId} className="card">
+                                <h3 className="card-title">{decision.title}</h3>
+                                <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', marginTop: '1.5rem'}}>
+                                    <div>
+                                        <h4 style={{fontSize: '1rem', marginBottom: '1rem', color: 'var(--primary)'}}>Execution Timeline</h4>
+                                        <div className="timeline">
+                                            {outcome.milestones.map((milestone, idx) => (
+                                                <div key={idx} className="timeline-item">
+                                                    <div className="timeline-date">{milestone.date}</div>
+                                                    <div className="timeline-content">
+                                                        <strong>{milestone.event}</strong>
+                                                        {milestone.status === 'complete' && ' ✓'}
+                                                        {milestone.status === 'at-risk' && ' ⚠️ At Risk'}
+                                                        {milestone.status === 'upcoming' && ' 📅 Upcoming'}
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h4 style={{fontSize: '1rem', marginBottom: '1rem', color: 'var(--primary)'}}>Impact Analysis</h4>
+                                        <div style={{marginBottom: '1rem', padding: '1rem', background: 'var(--bg-primary)', borderRadius: '6px'}}>
+                                            <p style={{fontSize: '0.85rem', color: 'var(--text-light)', marginBottom: '0.5rem'}}>Expected</p>
+                                            <p>{outcome.impact.expected}</p>
+                                        </div>
+                                        <div style={{marginBottom: '1rem', padding: '1rem', background: 'var(--bg-primary)', borderRadius: '6px'}}>
+                                            <p style={{fontSize: '0.85rem', color: 'var(--text-light)', marginBottom: '0.5rem'}}>Actual</p>
+                                            <p>{outcome.impact.actual}</p>
+                                        </div>
+                                        {outcome.impact.variance !== 'TBD' && (
+                                            <div style={{padding: '1rem', background: 'rgba(45, 122, 79, 0.1)', borderRadius: '6px', borderLeft: '4px solid var(--success)'}}>
+                                                <strong style={{color: 'var(--success)'}}>Variance: {outcome.impact.variance}</strong>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                                <div style={{marginTop: '1.5rem', padding: '1rem', background: 'var(--bg-primary)', borderRadius: '6px', borderLeft: '4px solid var(--accent)'}}>
+                                    <p style={{fontSize: '0.85rem', color: 'var(--text-light)', marginBottom: '0.5rem'}}>Key Learnings</p>
+                                    <p style={{fontStyle: 'italic'}}>{outcome.lessons}</p>
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            );
+        }
+
+        // Render App
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
